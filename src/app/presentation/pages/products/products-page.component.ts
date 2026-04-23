@@ -5,7 +5,7 @@ import { Store } from '@ngxs/store';
 import { Observable } from 'rxjs';
 import { Product, CreateProductDto, UpdateProductDto } from '../../../domain/models';
 import { ProductsState, ProductsActions } from '../../../core/store';
-import { ProductsListComponent, AppToolbarComponent } from '../../components/organisms';
+import { ProductsListComponent, ToolbarComponent, FooterComponent } from '../../components/organisms';
 import { ProductFormComponent, DeleteConfirmDialogComponent, JwtInputComponent } from '../../components/molecules';
 import { AsyncPipe } from '@angular/common';
 
@@ -21,7 +21,8 @@ import { AsyncPipe } from '@angular/common';
     MatDialogModule,
     ProductsListComponent,
     ProductFormComponent,
-    AppToolbarComponent,
+    ToolbarComponent,
+    FooterComponent,
     JwtInputComponent,
     AsyncPipe,
   ],

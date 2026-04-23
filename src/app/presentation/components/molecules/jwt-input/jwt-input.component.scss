@@ -35,6 +35,7 @@
   .jwt-input-container {
     flex-direction: column;
     align-items: stretch;
+    padding: 0.875rem;
     
     .jwt-field {
       min-width: unset;
@@ -43,9 +44,27 @@
     
     .button-group {
       justify-content: stretch;
+      padding-top: 0;
       
       button {
         flex: 1;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .jwt-input-container {
+    padding: 0.75rem;
+    gap: 0.75rem;
+    
+    .button-group {
+      flex-direction: column;
+      gap: 0.5rem;
+      
+      button {
+        width: 100%;
+        justify-content: center;
       }
     }
   }

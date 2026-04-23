@@ -4,18 +4,18 @@ import { MatIconModule } from '@angular/material/icon';
 import { ButtonComponent } from '../../atoms/button/button.component';
 
 /**
- * Organism: App Toolbar Component
+ * Organism: Toolbar Component
  * 
  * Reusable application toolbar with Material Design
  */
 @Component({
   selector: 'app-toolbar',
   imports: [MatToolbarModule, MatIconModule, ButtonComponent],
-  templateUrl: './app-toolbar.component.html',
-  styleUrls: ['./app-toolbar.component.scss'],
+  templateUrl: './toolbar.component.html',
+  styleUrls: ['./toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppToolbarComponent {
+export class ToolbarComponent {
   title = input.required<string>();
   subtitle = input<string>('');
   icon = input<string>('menu');
