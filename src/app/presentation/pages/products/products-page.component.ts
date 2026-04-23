@@ -9,7 +9,7 @@ import {
   DeleteProductUseCase,
 } from '../../../domain/usecases';
 import { ProductsListComponent, AppToolbarComponent } from '../../components/organisms';
-import { ProductFormComponent, DeleteConfirmDialogComponent } from '../../components/molecules';
+import { ProductFormComponent, DeleteConfirmDialogComponent, JwtInputComponent } from '../../components/molecules';
 
 /**
  * Smart Component: Products Page
@@ -24,6 +24,7 @@ import { ProductFormComponent, DeleteConfirmDialogComponent } from '../../compon
     ProductsListComponent,
     ProductFormComponent,
     AppToolbarComponent,
+    JwtInputComponent,
   ],
   templateUrl: './products-page.component.html',
   styleUrls: ['./products-page.component.scss'],

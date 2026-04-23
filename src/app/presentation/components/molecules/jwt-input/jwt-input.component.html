@@ -1,0 +1,40 @@
+<div class="jwt-input-container">
+  <mat-form-field appearance="outline" class="jwt-field">
+    <mat-label>JWT Token (Admin)</mat-label>
+    <input 
+      matInput 
+      [type]="showToken() ? 'text' : 'password'"
+      [(ngModel)]="tokenInput"
+      placeholder="Ingresa el token JWT"
+    />
+    <mat-icon matIconPrefix>vpn_key</mat-icon>
+    <button 
+      mat-icon-button 
+      matIconSuffix 
+      type="button"
+      (click)="toggleShowToken()"
+    >
+      <mat-icon>{{ showToken() ? 'visibility_off' : 'visibility' }}</mat-icon>
+    </button>
+  </mat-form-field>
+  
+  <div class="button-group">
+    <button 
+      mat-raised-button 
+      color="primary"
+      (click)="onSaveToken()"
+      [disabled]="!tokenInput().trim()"
+    >
+      <mat-icon>save</mat-icon>
+      Guardar
+    </button>
+    <button 
+      mat-stroked-button 
+      color="warn"
+      (click)="onClearToken()"
+    >
+      <mat-icon>delete</mat-icon>
+      Limpiar
+    </button>
+  </div>
+</div>
