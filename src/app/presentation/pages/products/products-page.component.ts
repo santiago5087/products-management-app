@@ -1,20 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
+import { Store } from '@ngxs/store';
+import { Observable } from 'rxjs';
 import { Product, CreateProductDto, UpdateProductDto } from '../../../domain/models';
-import {
-  GetAllProductsUseCase,
-  CreateProductUseCase,
-  UpdateProductUseCase,
-  DeleteProductUseCase,
-} from '../../../domain/usecases';
+import { ProductsState, ProductsActions } from '../../../core/store';
 import { ProductsListComponent, AppToolbarComponent } from '../../components/organisms';
 import { ProductFormComponent, DeleteConfirmDialogComponent, JwtInputComponent } from '../../components/molecules';
+import { AsyncPipe } from '@angular/common';
 
 /**
  * Smart Component: Products Page
  * 
- * Main page for managing products (CRUD operations) with Material Design
+ * Main page for managing products (CRUD operations) with NGXS state management
  */
 @Component({
   selector: 'app-products-page',
@@ -25,98 +23,60 @@ import { ProductFormComponent, DeleteConfirmDialogComponent, JwtInputComponent }
     ProductFormComponent,
     AppToolbarComponent,
     JwtInputComponent,
+    AsyncPipe,
   ],
   templateUrl: './products-page.component.html',
   styleUrls: ['./products-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductsPageComponent implements OnInit {
-  private readonly getAllProductsUseCase = inject(GetAllProductsUseCase);
-  private readonly createProductUseCase = inject(CreateProductUseCase);
-  private readonly updateProductUseCase = inject(UpdateProductUseCase);
-  private readonly deleteProductUseCase = inject(DeleteProductUseCase);
+  private readonly store = inject(Store);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   
-  // State
-  products = signal<Product[]>([]);
-  isLoading = signal<boolean>(false);
-  isSubmitting = signal<boolean>(false);
-  showForm = signal<boolean>(false);
-  selectedProduct = signal<Product | null>(null);
+  // Observables from store
+  products$: Observable<Product[]> = this.store.select(ProductsState.products);
+  selectedProduct$: Observable<Product | null> = this.store.select(ProductsState.selectedProduct);
+  isLoading$: Observable<boolean> = this.store.select(ProductsState.loading);
+  isSubmitting$: Observable<boolean> = this.store.select(ProductsState.submitting);
+  showForm$: Observable<boolean> = this.store.select(ProductsState.showForm);
   
   ngOnInit(): void {
-    this.loadProducts();
-  }
-  
-  loadProducts(): void {
-    this.isLoading.set(true);
-    
-    this.getAllProductsUseCase.execute().subscribe({
-      next: (products) => {
-        this.products.set(products);
-        this.isLoading.set(false);
-      },
-      error: (err) => {
-        this.showError('Error al cargar los productos. Por favor, intenta de nuevo.');
-        this.isLoading.set(false);
-        console.error('Error loading products:', err);
-      },
-    });
+    this.store.dispatch(new ProductsActions.LoadProducts());
   }
   
   handleCreateClick(): void {
-    this.selectedProduct.set(null);
-    this.showForm.set(true);
+    this.store.dispatch(new ProductsActions.SelectProduct(null));
+    this.store.dispatch(new ProductsActions.ShowForm());
   }
   
   handleEditClick(product: Product): void {
-    this.selectedProduct.set(product);
-    this.showForm.set(true);
+    this.store.dispatch(new ProductsActions.SelectProduct(product));
+    this.store.dispatch(new ProductsActions.ShowForm());
   }
   
   handleFormSubmit(formData: CreateProductDto | UpdateProductDto): void {
-    this.isSubmitting.set(true);
+    const selectedProduct = this.store.selectSnapshot(ProductsState.selectedProduct);
     
-    const product = this.selectedProduct();
-    
-    if (product) {
+    if (selectedProduct) {
       // Update existing product
-      this.updateProductUseCase.execute({ id: product.id, product: formData }).subscribe({
-        next: () => {
-          this.showSuccess('Producto actualizado exitosamente');
-          this.isSubmitting.set(false);
-          this.showForm.set(false);
-          this.selectedProduct.set(null);
-          this.loadProducts();
-        },
-        error: (err) => {
-          this.showError('Error al actualizar el producto. Por favor, intenta de nuevo.');
-          this.isSubmitting.set(false);
-          console.error('Error updating product:', err);
-        },
-      });
+      this.store.dispatch(new ProductsActions.UpdateProduct(selectedProduct.id, formData))
+        .subscribe({
+          next: () => this.showSuccess('Producto actualizado exitosamente'),
+          error: () => this.showError('Error al actualizar el producto. Por favor, intenta de nuevo.'),
+        });
     } else {
       // Create new product
-      this.createProductUseCase.execute(formData as CreateProductDto).subscribe({
-        next: () => {
-          this.showSuccess('Producto creado exitosamente');
-          this.isSubmitting.set(false);
-          this.showForm.set(false);
-          this.loadProducts();
-        },
-        error: (err) => {
-          this.showError('Error al crear el producto. Por favor, intenta de nuevo.');
-          this.isSubmitting.set(false);
-          console.error('Error creating product:', err);
-        },
-      });
+      this.store.dispatch(new ProductsActions.CreateProduct(formData as CreateProductDto))
+        .subscribe({
+          next: () => this.showSuccess('Producto creado exitosamente'),
+          error: () => this.showError('Error al crear el producto. Por favor, intenta de nuevo.'),
+        });
     }
   }
   
   handleFormCancel(): void {
-    this.showForm.set(false);
-    this.selectedProduct.set(null);
+    this.store.dispatch(new ProductsActions.HideForm());
   }
   
   handleDeleteClick(product: Product): void {
@@ -127,20 +87,11 @@ export class ProductsPageComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((confirmed) => {
       if (confirmed) {
-        this.isLoading.set(true);
-        
-        this.deleteProductUseCase.execute(product.id).subscribe({
-          next: () => {
-            this.showSuccess('Producto eliminado exitosamente');
-            this.isLoading.set(false);
-            this.loadProducts();
-          },
-          error: (err) => {
-            this.showError('Error al eliminar el producto. Por favor, intenta de nuevo.');
-            this.isLoading.set(false);
-            console.error('Error deleting product:', err);
-          },
-        });
+        this.store.dispatch(new ProductsActions.DeleteProduct(product.id))
+          .subscribe({
+            next: () => this.showSuccess('Producto eliminado exitosamente'),
+            error: () => this.showError('Error al eliminar el producto. Por favor, intenta de nuevo.'),
+          });
       }
     });
   }

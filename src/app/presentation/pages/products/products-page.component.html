@@ -3,7 +3,7 @@
     title="Gestión de Productos"
     subtitle="Administra tu inventario de manera eficiente"
     icon="inventory_2"
-    [showActionButton]="!showForm()"
+    [showActionButton]="!(showForm$ | async)"
     actionButtonText="Nuevo Producto"
     actionButtonIcon="add"
     (actionClicked)="handleCreateClick()"
@@ -14,11 +14,11 @@
   </div>
   
   <div class="page-content">
-    @if (showForm()) {
+    @if (showForm$ | async) {
       <div class="form-container">
         <app-product-form
-          [product]="selectedProduct()"
-          [isSubmitting]="isSubmitting()"
+          [product]="(selectedProduct$ | async)"
+          [isSubmitting]="(isSubmitting$ | async) ?? false"
           (submitted)="handleFormSubmit($event)"
           (cancelled)="handleFormCancel()"
         />
@@ -29,8 +29,8 @@
         <p>Visualiza y gestiona todos tus productos</p>
       </div>
       <app-products-list
-        [products]="products()"
-        [loading]="isLoading()"
+        [products]="(products$ | async) ?? []"
+        [loading]="(isLoading$ | async) ?? false"
         (productEditClicked)="handleEditClick($event)"
         (productDeleteClicked)="handleDeleteClick($event)"
       />
