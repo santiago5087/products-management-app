@@ -17,7 +17,7 @@ export class PaginatorComponent {
   totalItems = input.required<number>();
   pageSize = input.required<number>();
   currentPage = input.required<number>();
-  pageSizeOptions = input<number[]>([5, 10, 25, 50]);
+  pageSizeOptions = input<number[]>([6, 12, 24, 48]);
   
   pageChange = output<{ page: number; limit: number }>();
 

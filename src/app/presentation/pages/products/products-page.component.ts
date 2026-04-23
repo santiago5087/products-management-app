@@ -46,7 +46,7 @@ export class ProductsPageComponent implements OnInit {
   
   ngOnInit(): void {
     // Load first page with default limit
-    this.store.dispatch(new ProductsActions.LoadPaginatedProducts({ page: 1, limit: 10 }));
+    this.store.dispatch(new ProductsActions.LoadPaginatedProducts({ page: 1, limit: 6 }));
   }
   
   handleCreateClick(): void {

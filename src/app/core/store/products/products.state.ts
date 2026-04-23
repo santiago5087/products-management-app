@@ -41,7 +41,7 @@ export interface ProductsStateModel {
     error: null,
     pagination: {
       page: 1,
-      limit: 10,
+      limit: 6,
       total: 0,
       totalPages: 0,
       hasNextPage: false,
