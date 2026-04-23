@@ -1,0 +1,74 @@
+:host {
+  display: inline-block;
+}
+
+button[mat-raised-button] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 8px 24px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  
+  ::ng-deep .mdc-button__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  mat-icon {
+    margin: 0;
+    font-size: 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+// Variante: primary - Ya tiene el color de Material
+button[mat-raised-button].button-primary {
+  // El color primary viene de Material
+}
+
+// Variante: secondary
+button[mat-raised-button].button-secondary {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #1e40af !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  
+  &:hover:not([disabled]) {
+    background-color: white !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    transform: translateY(-1px);
+  }
+  
+  &[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  mat-icon {
+    color: #1e40af !important;
+  }
+}
+
+// Variante: danger - Ya tiene el color warn de Material
+button[mat-raised-button].button-danger {
+  // El color warn viene de Material
+}
+
+// Variante: success
+button[mat-raised-button].button-success {
+  background-color: #10b981 !important;
+  color: white !important;
+  
+  &:hover:not([disabled]) {
+    background-color: #059669 !important;
+  }
+  
+  &[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

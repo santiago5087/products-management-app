@@ -1,0 +1,68 @@
+<mat-card class="product-card" appearance="outlined">
+  <div class="card-header-accent"></div>
+  <mat-card-header>
+    <mat-card-title>
+      <div class="title-row">
+        <div class="title-with-icon">
+          <mat-icon class="product-icon">inventory_2</mat-icon>
+          <h3>{{ product().name }}</h3>
+        </div>
+        <mat-chip-set>
+          <mat-chip [class.available]="product().available" [highlighted]="product().available">
+            <mat-icon>{{ product().available ? 'check_circle' : 'cancel' }}</mat-icon>
+            {{ product().available ? 'Disponible' : 'Agotado' }}
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+    </mat-card-title>
+  </mat-card-header>
+  
+  <mat-card-content>
+    <p class="description">{{ product().description }}</p>
+    
+    <mat-divider></mat-divider>
+    
+    <div class="details-grid">
+      <div class="detail-item price-item">
+        <mat-icon>attach_money</mat-icon>
+        <div class="detail-content">
+          <span class="label">Precio</span>
+          <span class="value">{{ product().price | currency }}</span>
+        </div>
+      </div>
+      
+      <div class="detail-item stock-item">
+        <mat-icon>inventory_2</mat-icon>
+        <div class="detail-content">
+          <span class="label">Stock</span>
+          <span class="value">{{ product().stock }} unidades</span>
+        </div>
+      </div>
+      
+      <div class="detail-item total-item">
+        <mat-icon>analytics</mat-icon>
+        <div class="detail-content">
+          <span class="label">Valor Total</span>
+          <span class="value">{{ product().totalValue | currency }}</span>
+        </div>
+      </div>
+      
+      <div class="detail-item date-item">
+        <mat-icon>schedule</mat-icon>
+        <div class="detail-content">
+          <span class="label">Actualizado</span>
+          <span class="value">{{ product().updatedAt | date: 'short' }}</span>
+        </div>
+      </div>
+    </div>
+  </mat-card-content>
+  
+  <mat-card-actions align="end">
+    <app-button variant="primary" icon="edit" (clicked)="editClicked.emit(product())">
+      Editar
+    </app-button>
+    <app-button variant="danger" icon="delete" (clicked)="deleteClicked.emit(product())">
+      Eliminar
+    </app-button>
+  </mat-card-actions>
+</mat-card>

@@ -1,0 +1,28 @@
+<mat-toolbar class="app-toolbar">
+  <div class="toolbar-content">
+    <div class="toolbar-left">
+      <div class="icon-container">
+        <mat-icon class="main-icon">{{ icon() }}</mat-icon>
+        <div class="icon-glow"></div>
+      </div>
+      <div class="toolbar-text">
+        <h1 class="toolbar-title">{{ title() }}</h1>
+        @if (subtitle()) {
+          <p class="toolbar-subtitle">{{ subtitle() }}</p>
+        }
+      </div>
+    </div>
+    
+    <span class="spacer"></span>
+    
+    @if (showActionButton()) {
+      <app-button 
+        variant="secondary" 
+        [icon]="actionButtonIcon()" 
+        (clicked)="actionClicked.emit()"
+      >
+        {{ actionButtonText() }}
+      </app-button>
+    }
+  </div>
+</mat-toolbar>

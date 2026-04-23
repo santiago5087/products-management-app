@@ -1,0 +1,95 @@
+<mat-card class="product-form" appearance="outlined">
+  <div class="form-header">
+    <mat-icon class="header-icon">{{ product() ? 'edit' : 'add_circle' }}</mat-icon>
+    <h2>{{ product() ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
+  </div>
+  
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="handleSubmit()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre del Producto</mat-label>
+        <mat-icon matIconPrefix>label</mat-icon>
+        <input
+          matInput
+          formControlName="name"
+          placeholder="Ej: Laptop Dell XPS 15"
+          required
+        />
+        @if (form.get('name')?.invalid && form.get('name')?.touched) {
+          <mat-error>{{ getErrorMessage('name') }}</mat-error>
+        }
+      </mat-form-field>
+      
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Descripción</mat-label>
+        <mat-icon matIconPrefix>description</mat-icon>
+        <textarea
+          matInput
+          formControlName="description"
+          placeholder="Descripción del producto (mínimo 10 caracteres)"
+          rows="4"
+          required
+        ></textarea>
+        @if (form.get('description')?.invalid && form.get('description')?.touched) {
+          <mat-error>{{ getErrorMessage('description') }}</mat-error>
+        }
+      </mat-form-field>
+      
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Precio</mat-label>
+          <mat-icon matIconPrefix>attach_money</mat-icon>
+          <input
+            matInput
+            type="number"
+            formControlName="price"
+            placeholder="0.00"
+            step="0.01"
+            min="0"
+            required
+          />
+          @if (form.get('price')?.invalid && form.get('price')?.touched) {
+            <mat-error>{{ getErrorMessage('price') }}</mat-error>
+          }
+        </mat-form-field>
+        
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Stock</mat-label>
+          <mat-icon matIconPrefix>inventory_2</mat-icon>
+          <input
+            matInput
+            type="number"
+            formControlName="stock"
+            placeholder="0"
+            min="0"
+            required
+          />
+          <span matTextSuffix>&nbsp;unidades</span>
+          @if (form.get('stock')?.invalid && form.get('stock')?.touched) {
+            <mat-error>{{ getErrorMessage('stock') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </form>
+  </mat-card-content>
+  
+  <mat-card-actions align="end">
+    <app-button
+      type="button"
+      variant="secondary"
+      icon="close"
+      (clicked)="cancelled.emit()"
+    >
+      Cancelar
+    </app-button>
+    <app-button
+      type="submit"
+      variant="success"
+      icon="save"
+      [disabled]="form.invalid || isSubmitting()"
+      (clicked)="handleSubmit()"
+    >
+      {{ product() ? 'Actualizar' : 'Crear' }}
+    </app-button>
+  </mat-card-actions>
+</mat-card>

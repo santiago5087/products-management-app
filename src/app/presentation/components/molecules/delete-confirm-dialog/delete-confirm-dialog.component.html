@@ -1,0 +1,29 @@
+<div class="dialog-container">
+  <h2 mat-dialog-title>
+    <div class="title-content">
+      <mat-icon>delete_forever</mat-icon>
+      <span>Confirmar Eliminación</span>
+    </div>
+  </h2>
+  <mat-dialog-content>
+    <div class="warning-icon-container">
+      <mat-icon class="warning-icon">warning_amber</mat-icon>
+    </div>
+    <p class="main-message">
+      ¿Estás seguro de que deseas eliminar el producto 
+      <strong>"{{ data.productName }}"</strong>?
+    </p>
+    <div class="warning-box">
+      <mat-icon>info</mat-icon>
+      <span>Esta acción no se puede deshacer</span>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <app-button variant="secondary" icon="close" (clicked)="onCancel()">
+      Cancelar
+    </app-button>
+    <app-button variant="danger" icon="delete" (clicked)="onConfirm()">
+      Eliminar Producto
+    </app-button>
+  </mat-dialog-actions>
+</div>

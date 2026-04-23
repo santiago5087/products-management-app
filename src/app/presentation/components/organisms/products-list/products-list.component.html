@@ -1,0 +1,19 @@
+@if (loading()) {
+  <app-spinner message="Cargando productos..." />
+} @else if (products().length === 0) {
+  <div class="empty-state">
+    <mat-icon>inventory_2</mat-icon>
+    <h3>No hay productos disponibles</h3>
+    <p>Comienza creando tu primer producto</p>
+  </div>
+} @else {
+  <div class="products-grid">
+    @for (product of products(); track product.id) {
+      <app-product-card
+        [product]="product"
+        (editClicked)="productEditClicked.emit($event)"
+        (deleteClicked)="productDeleteClicked.emit($event)"
+      />
+    }
+  </div>
+}

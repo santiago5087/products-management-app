@@ -1,0 +1,16 @@
+<button
+  mat-raised-button
+  [type]="type()"
+  [disabled]="disabled()"
+  [color]="getColor()"
+  [class.button-primary]="variant() === 'primary'"
+  [class.button-secondary]="variant() === 'secondary'"
+  [class.button-danger]="variant() === 'danger'"
+  [class.button-success]="variant() === 'success'"
+  (click)="clicked.emit($event)"
+>
+  @if (icon()) {
+    <mat-icon>{{ icon() }}</mat-icon>
+  }
+  <ng-content></ng-content>
+</button>
