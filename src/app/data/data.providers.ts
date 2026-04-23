@@ -7,6 +7,7 @@ import {
   CreateProductUseCase,
   UpdateProductUseCase,
   DeleteProductUseCase,
+  GetPaginatedProductsUseCase,
 } from '../domain/usecases';
 
 /**
@@ -27,4 +28,5 @@ export const DATA_PROVIDERS: Provider[] = [
   CreateProductUseCase,
   UpdateProductUseCase,
   DeleteProductUseCase,
+  GetPaginatedProductsUseCase
 ];

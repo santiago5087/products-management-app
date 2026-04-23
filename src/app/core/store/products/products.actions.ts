@@ -1,4 +1,4 @@
-import { CreateProductDto, Product, UpdateProductDto } from '../../../domain/models';
+import { CreateProductDto, Product, UpdateProductDto, PaginationParams, PaginatedResponse } from '../../../domain/models';
 
 /**
  * Products Actions
@@ -19,6 +19,31 @@ export namespace ProductsActions {
   export class LoadProductsFailure {
     static readonly type = '[Products] Load Products Failure';
     constructor(public error: string) {}
+  }
+
+  export class LoadPaginatedProducts {
+    static readonly type = '[Products] Load Paginated Products';
+    constructor(public params: PaginationParams) {}
+  }
+
+  export class LoadPaginatedProductsSuccess {
+    static readonly type = '[Products] Load Paginated Products Success';
+    constructor(public response: PaginatedResponse<Product>) {}
+  }
+
+  export class LoadPaginatedProductsFailure {
+    static readonly type = '[Products] Load Paginated Products Failure';
+    constructor(public error: string) {}
+  }
+
+  export class ChangePage {
+    static readonly type = '[Products] Change Page';
+    constructor(public page: number) {}
+  }
+
+  export class ChangePageSize {
+    static readonly type = '[Products] Change Page Size';
+    constructor(public limit: number) {}
   }
 
   export class CreateProduct {

@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ProductsRepository } from '../../../domain/repositories';
-import { CreateProductDto, Product, UpdateProductDto } from '../../../domain/models';
+import { CreateProductDto, Product, UpdateProductDto, PaginatedResponse, PaginationParams } from '../../../domain/models';
 import { environment } from '../../../../environments/environment';
 
 /**
@@ -17,6 +17,22 @@ export class ProductsImplementationRepository extends ProductsRepository {
 
   public getAll(): Observable<Product[]> {
     return this.http.get<Product[]>(this.apiUrl);
+  }
+
+  public getPaginated(params: PaginationParams): Observable<PaginatedResponse<Product>> {
+    let httpParams = new HttpParams()
+      .set('page', params.page.toString())
+      .set('limit', params.limit.toString());
+
+    if (params.sortBy) {
+      httpParams = httpParams.set('sortBy', params.sortBy);
+    }
+
+    if (params.order) {
+      httpParams = httpParams.set('order', params.order);
+    }
+
+    return this.http.get<PaginatedResponse<Product>>(this.apiUrl, { params: httpParams });
   }
 
   public getById(id: string): Observable<Product> {

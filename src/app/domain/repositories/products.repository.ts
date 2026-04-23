@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { CreateProductDto, Product, UpdateProductDto } from '../models';
+import { CreateProductDto, Product, UpdateProductDto, PaginatedResponse, PaginationParams } from '../models';
 
 /**
  * Abstract repository for products
@@ -12,6 +12,11 @@ export abstract class ProductsRepository {
    * Get all products
    */
   public abstract getAll(): Observable<Product[]>;
+
+  /**
+   * Get paginated products
+   */
+  public abstract getPaginated(params: PaginationParams): Observable<PaginatedResponse<Product>>;
 
   /**
    * Get a product by ID

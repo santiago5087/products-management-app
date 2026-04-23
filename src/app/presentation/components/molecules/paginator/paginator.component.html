@@ -1,0 +1,9 @@
+<mat-paginator
+  [length]="totalItems()"
+  [pageSize]="pageSize()"
+  [pageIndex]="currentPage() - 1"
+  [pageSizeOptions]="pageSizeOptions()"
+  [showFirstLastButtons]="true"
+  (page)="onPageChange($event)"
+  aria-label="Select page"
+/>

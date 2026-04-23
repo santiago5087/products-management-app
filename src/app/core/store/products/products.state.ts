@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { State, Action, StateContext, Selector } from '@ngxs/store';
 import { tap, catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { Product } from '../../../domain/models';
+import { of, throwError } from 'rxjs';
+import { Product, PaginationMeta } from '../../../domain/models';
 import {
   GetAllProductsUseCase,
+  GetPaginatedProductsUseCase,
   CreateProductUseCase,
   UpdateProductUseCase,
   DeleteProductUseCase,
@@ -21,6 +22,7 @@ export interface ProductsStateModel {
   submitting: boolean;
   showForm: boolean;
   error: string | null;
+  pagination: PaginationMeta;
 }
 
 /**
@@ -37,11 +39,20 @@ export interface ProductsStateModel {
     submitting: false,
     showForm: false,
     error: null,
+    pagination: {
+      page: 1,
+      limit: 10,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    },
   },
 })
 @Injectable()
 export class ProductsState {
   private readonly getAllProductsUseCase = inject(GetAllProductsUseCase);
+  private readonly getPaginatedProductsUseCase = inject(GetPaginatedProductsUseCase);
   private readonly createProductUseCase = inject(CreateProductUseCase);
   private readonly updateProductUseCase = inject(UpdateProductUseCase);
   private readonly deleteProductUseCase = inject(DeleteProductUseCase);
@@ -76,6 +87,31 @@ export class ProductsState {
     return state.error;
   }
 
+  @Selector()
+  static pagination(state: ProductsStateModel): PaginationMeta {
+    return state.pagination;
+  }
+
+  @Selector()
+  static currentPage(state: ProductsStateModel): number {
+    return state.pagination.page;
+  }
+
+  @Selector()
+  static pageSize(state: ProductsStateModel): number {
+    return state.pagination.limit;
+  }
+
+  @Selector()
+  static totalItems(state: ProductsStateModel): number {
+    return state.pagination.total;
+  }
+
+  @Selector()
+  static totalPages(state: ProductsStateModel): number {
+    return state.pagination.totalPages;
+  }
+
   @Action(ProductsActions.LoadProducts)
   loadProducts(ctx: StateContext<ProductsStateModel>) {
     ctx.patchState({ loading: true, error: null });
@@ -108,6 +144,56 @@ export class ProductsState {
     });
   }
 
+  @Action(ProductsActions.LoadPaginatedProducts)
+  loadPaginatedProducts(ctx: StateContext<ProductsStateModel>, action: ProductsActions.LoadPaginatedProducts) {
+    ctx.patchState({ loading: true, error: null });
+
+    return this.getPaginatedProductsUseCase.execute(action.params).pipe(
+      tap((response) => {
+        ctx.dispatch(new ProductsActions.LoadPaginatedProductsSuccess(response));
+      }),
+      catchError((error) => {
+        ctx.dispatch(new ProductsActions.LoadPaginatedProductsFailure(error.message));
+        return of(null);
+      })
+    );
+  }
+
+  @Action(ProductsActions.LoadPaginatedProductsSuccess)
+  loadPaginatedProductsSuccess(ctx: StateContext<ProductsStateModel>, action: ProductsActions.LoadPaginatedProductsSuccess) {
+    ctx.patchState({
+      products: action.response.data,
+      pagination: action.response.meta,
+      loading: false,
+      error: null,
+    });
+  }
+
+  @Action(ProductsActions.LoadPaginatedProductsFailure)
+  loadPaginatedProductsFailure(ctx: StateContext<ProductsStateModel>, action: ProductsActions.LoadPaginatedProductsFailure) {
+    ctx.patchState({
+      loading: false,
+      error: action.error,
+    });
+  }
+
+  @Action(ProductsActions.ChangePage)
+  changePage(ctx: StateContext<ProductsStateModel>, action: ProductsActions.ChangePage) {
+    const state = ctx.getState();
+    return ctx.dispatch(new ProductsActions.LoadPaginatedProducts({
+      page: action.page,
+      limit: state.pagination.limit,
+    }));
+  }
+
+  @Action(ProductsActions.ChangePageSize)
+  changePageSize(ctx: StateContext<ProductsStateModel>, action: ProductsActions.ChangePageSize) {
+    return ctx.dispatch(new ProductsActions.LoadPaginatedProducts({
+      page: 1, // Reset to first page when changing page size
+      limit: action.limit,
+    }));
+  }
+
   @Action(ProductsActions.CreateProduct)
   createProduct(ctx: StateContext<ProductsStateModel>, action: ProductsActions.CreateProduct) {
     ctx.patchState({ submitting: true, error: null });
@@ -118,16 +204,14 @@ export class ProductsState {
       }),
       catchError((error) => {
         ctx.dispatch(new ProductsActions.CreateProductFailure(error.message));
-        return of(null);
+        return throwError(() => error);
       })
     );
   }
 
   @Action(ProductsActions.CreateProductSuccess)
   createProductSuccess(ctx: StateContext<ProductsStateModel>, action: ProductsActions.CreateProductSuccess) {
-    const state = ctx.getState();
     ctx.patchState({
-      products: [...state.products, action.product],
       submitting: false,
       showForm: false,
       error: null,
@@ -152,20 +236,14 @@ export class ProductsState {
       }),
       catchError((error) => {
         ctx.dispatch(new ProductsActions.UpdateProductFailure(error.message));
-        return of(null);
+        return throwError(() => error);
       })
     );
   }
 
   @Action(ProductsActions.UpdateProductSuccess)
   updateProductSuccess(ctx: StateContext<ProductsStateModel>, action: ProductsActions.UpdateProductSuccess) {
-    const state = ctx.getState();
-    const products = state.products.map(p => 
-      p.id === action.product.id ? action.product : p
-    );
-    
     ctx.patchState({
-      products,
       submitting: false,
       showForm: false,
       selectedProduct: null,
@@ -191,7 +269,7 @@ export class ProductsState {
       }),
       catchError((error) => {
         ctx.dispatch(new ProductsActions.DeleteProductFailure(error.message));
-        return of(null);
+        return throwError(() => error);
       })
     );
   }

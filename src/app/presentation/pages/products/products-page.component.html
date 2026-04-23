@@ -34,6 +34,14 @@
         (productEditClicked)="handleEditClick($event)"
         (productDeleteClicked)="handleDeleteClick($event)"
       />
+      @if (pagination$ | async; as pagination) {
+        <app-paginator
+          [totalItems]="pagination.total"
+          [pageSize]="pagination.limit"
+          [currentPage]="pagination.page"
+          (pageChange)="handlePageChange($event)"
+        />
+      }
     }
   </div>
   
