@@ -2,6 +2,18 @@
 
 Aplicación Angular con arquitectura limpia para gestionar productos. Consume la API REST del proyecto NestJS `products-management`.
 
+## ✨ Características Principales
+
+- 🏗️ **Clean Architecture** - Arquitectura de 5 capas (Base, Domain, Data, Presentation, Core)
+- 🔷 **NGXS State Management** - Gestión centralizada del estado con Redux DevTools
+- 📄 **Paginación** - Sistema completo de paginación con Material Paginator
+- 🎨 **Material Design 3** - Interfaz moderna con tema Azure/Blue
+- 🧩 **Atomic Design** - Componentes organizados (Atoms → Molecules → Organisms → Pages)
+- 🔐 **JWT Authentication** - Sistema de autenticación con interceptor HTTP
+- ✅ **Reactive Forms** - Formularios con validaciones en tiempo real
+- 📱 **Responsive Design** - Diseño adaptable para todos los dispositivos
+- 🚀 **Standalone Components** - Sin NgModules (Angular moderno)
+
 ## 🏗️ Arquitectura
 
 Este proyecto sigue una **arquitectura limpia de 5 capas** inspirada en los principios de Clean Architecture:
@@ -11,21 +23,22 @@ src/app/
 ├── base/                    # Capa Base - Contratos genéricos
 │   └── use-case.ts         # Interface genérica UseCase<S, T>
 ├── domain/                  # Capa de Dominio - Lógica de negocio
-│   ├── models/             # Modelos de dominio (Product, DTOs)
+│   ├── models/             # Modelos de dominio (Product, Pagination, DTOs)
 │   ├── repositories/       # Contratos de repositorios
-│   └── usecases/           # Casos de uso (5 operaciones CRUD)
+│   └── usecases/           # Casos de uso (6 operaciones: CRUD + paginated)
 ├── data/                    # Capa de Datos - Implementaciones
 │   ├── repositories/       # Implementaciones HTTP de repositorios
 │   └── data.providers.ts   # Configuración de DI
 ├── presentation/            # Capa de Presentación - UI
 │   ├── components/         # Componentes siguiendo Atomic Design
 │   │   ├── atoms/         # Button, Spinner
-│   │   ├── molecules/     # ProductCard, ProductForm
-│   │   └── organisms/     # ProductsList
+│   │   ├── molecules/     # ProductCard, ProductForm, Paginator, JwtInput
+│   │   └── organisms/     # ProductsList, Toolbar, Footer
 │   └── pages/              # Smart Components
-│       └── products/       # ProductsPage (orquesta CRUD)
-└── core/                    # Capa Core - Infraestructura (futuro)
-    └── (servicios, estado global, interceptors)
+│       └── products/       # ProductsPage (orquesta CRUD + paginación)
+└── core/                    # Capa Core - Infraestructura
+    ├── store/              # NGXS State Management (ProductsState, AuthState)
+    └── interceptors/       # HTTP Interceptors (authInterceptor)
 ```
 
 ### Atomic Design
@@ -76,36 +89,43 @@ ng serve
 La aplicación estará disponible en `http://localhost:4200`.
 
 ## 🎯 Funcionalidades
-
-- ✅ **Listar productos**: Ver todos los productos con sus detalles en tarjetas Material Design
+ con paginación**: Ver productos con controles de paginación Material (siguiente, anterior, página, tamaño)
 - ✅ **Crear producto**: Formulario con campos Material para agregar nuevos productos
 - ✅ **Editar producto**: Modificar productos existentes con el mismo formulario
 - ✅ **Eliminar producto**: Eliminar productos con diálogo de confirmación Material
+- ✅ **Autenticación JWT**: Sistema completo con input para token JWT que se aplica automáticamente a peticiones POST/PUT/DELETE
 - ✅ **Validaciones**: Formularios reactivos con validaciones en tiempo real y mensajes de error
-- ✅ **Estados de carga**: Progress spinners Material
-- ✅ **Notificaciones**: Snackbars para feedback de éxito/error
+- ✅ **Estados de carga**: Progress spinners Material durante peticiones HTTP
+- ✅ **Notificaciones inteligentes**: Snackbars con mensajes específicos según el código de error (401, 403, etc.)
+- ✅ **Interfaz moderna**: Material Design 3 con tema Azure/Blue, toolbar con gradientes y footer personalizado
+- ✅ **Responsive**: Diseño adaptable con breakpoints para tablet (768px) y móvil (480px)
+- ✅ **State Management**: NGXS con Redux DevTools para debugging del estado
 - ✅ **Interfaz moderna**: Material Design 3 con tema Azure/Blue
 
 ## 🎨 Diseño
-
-La aplicación utiliza **Angular Material** con Material Design 3:
-
-- **Tema**: Azure/Blue palette
+ con gradientes modernos
 - **Componentes Material**:
-  - `mat-toolbar` - Barra de navegación principal
+  - `mat-toolbar` - Barra de navegación principal con gradiente triple
   - `mat-card` - Tarjetas para productos y formularios
   - `mat-form-field` - Campos de formulario estilizados
   - `mat-button` - Botones con elevación y ripple effects
-  - `mat-icon` - Iconos Material
+  - `mat-icon` - Iconos Material con animaciones
   - `mat-dialog` - Diálogos modales para confirmaciones
-  - `mat-snackbar` - Notificaciones toast
+  - `mat-snackbar` - Notificaciones toast con colores contextuales
   - `mat-progress-spinner` - Indicadores de carga
   - `mat-chip` - Badges para estado de disponibilidad
-
-## 🔧 Tecnologías
-
-- **Angular** 21.2.0
-- **Angular Material** 21.2.8
+  - `mat-paginator` - Control de paginación completo
+- **Animaciones**: Gradientes con shimmer, pulse effects, hover transitions
+- **Responsive**: 3 breakpoints (1200px, 768px, 480px) con grid adaptativoes
+  - `mat-snackbar` - Notificaciones toast
+  - `mat-progress-spinner` - Indicadores de carga
+  - NGXS** 18.1.9 (State Management con Redux DevTools)
+- **TypeScript** 5.9.2
+- **RxJS** 7.8.0
+- **Standalone Components** (sin NgModules)
+- **Reactive Forms** con validaciones
+- **Signals** para inputs/outputs modernos
+- **HttpClient** con interceptores para JW
 - **TypeScript** 5.9.2
 - **RxJS** 7.8.0
 - **Standalone Components** (sin NgModules)
@@ -113,9 +133,11 @@ La aplicación utiliza **Angular Material** con Material Design 3:
 - **Signals** para manejo de estado local
 - **HttpClient** para consumo de API REST
 - **Material Design 3** para UI moderna y accesible
-
-## 📁 Estructura de Archivos Clave
-
+, NGXS y HttpClient
+- [src/app/app.routes.ts](src/app/app.routes.ts) - Definición de rutas (lazy loading)
+- [src/app/data/data.providers.ts](src/app/data/data.providers.ts) - Inyección de dependencias
+- [src/app/core/store/](src/app/core/store/) - NGXS states y actions
+- [src/app/core/interceptors/](src/app/core/interceptors/) - HTTP interceptor
 - [src/environments/environment.ts](src/environments/environment.ts) - Configuración de API URL
 - [src/app/app.config.ts](src/app/app.config.ts) - Configuración de providers y HttpClient
 - [src/app/app.routes.ts](src/app/app.routes.ts) - Definición de rutas (lazy loading)
@@ -143,15 +165,66 @@ ng test
 
 - Los componentes usan `ChangeDetectionStrategy.OnPush` para mejor performance
 - Las funciones `input()` y `output()` reemplazan a los decoradores `@Input` y `@Output`
-- Los use cases son inyectables y reutilizables
-- El repositorio usa HttpClient inyectado con `inject()`
-- Todos los componentes son standalone (sin módulos)
+- NGXS para state management centralizado (reemplaza signals reactivos)
 - Material Design 3 para interfaz moderna y accesible
 - Tema personalizable mediante variables CSS de Material
 - Diálogos Material para confirmaciones en lugar de `window.confirm()`
 - Snackbars Material para notificaciones en lugar de alerts HTML
+- Interceptor HTTP agrega automáticamente JWT a peticiones POST/PUT/DELETE
+- Manejo de errores con mensajes específicos por código de estado (401, 403, etc.)
+### Productos
 
-## 🔗 Endpoints Consumidos
+- `GET /products?page=1&limit=10` - Obtener productos paginados
+  - Query params: `page`, `limit`, `sortBy`, `order`
+  - Respuesta: `{ data: Product[], meta: PaginationMeta }`
+- `GET /products` - Obtener todos los productos (legacy, devuelve paginación por defecto)
+- `GET /products/:id` - Obtener un producto por ID
+- `POST /products` - Crear un nuevo producto (requiere JWT admin)
+- `PUT /products/:id` - Actualizar un producto (requiere JWT admin)
+- `DELETE /products/:id` - Eliminar un producto (requiere JWT admin)
+
+### Paginación
+
+El frontend envía los siguientes query paramete, PaginationParams) sean compatibles
+4. El backend soporte paginación en GET /products con query parameters
+5. Los endpoints protegidos (POST, PUT, DELETE) validen el JWT correctamente
+
+## 🔐 Autenticación
+
+La aplicación incluye un sistema de autenticación JWT:
+
+1. **Input de JWT**: Componente en la interfaz para ingresar el token
+2. **Almacenamiento**: El token se guarda en NGXS AuthState
+3. **Interceptor**: HTTP interceptor agrega automáticamente el header `Authorization: Bearer <token>` a peticiones POST, PUT y DELETE
+4. **Manejo de errores**: 
+   - 401 Unauthorized → "No autorizado. Por favor, ingresa un token JWT válido."
+   - 403 Forbidden → "Acceso denegado. No tienes permisos para realizar esta acción."
+
+Para obtener un token JWT, inicia sesión en el backend con las credenciales de admin:
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"admin123"}'
+```
+- `page`: Número de página (por defecto: 1)
+- `limit`: Items por página (por defecto: 10, opciones: 5, 10, 25, 50)
+- `sortBy`: Campo de ordenamiento (opcional)
+- `order`: Orden ascendente/descendente - `asc` | `desc` (opcional)
+
+El backend responde con:
+```json
+{
+  "data": [ /* array de productos */ ],
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 25,
+    "totalPages": 3,
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  }
+}
+```
 
 - `GET /products` - Obtener todos los productos
 - `GET /products/:id` - Obtener un producto por ID
